@@ -8,6 +8,10 @@ plugins {
 group = "me.nicolas.adventofcode"
 version = "1.0-SNAPSHOT"
 
+kotlin {
+    jvmToolchain(25)
+}
+
 repositories {
     mavenCentral()
 }
@@ -35,4 +39,3 @@ tasks.test {
         events("passed", "skipped", "failed")
     }
 }
-
