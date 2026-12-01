@@ -18,5 +18,6 @@ Kotlin programming language.
 | [2023](doc/adventofcode-2023.md) | 50 / 50 |
 | [2024](doc/adventofcode-2024.md) | 50 / 50 |
 | [2025](doc/adventofcode-2025.md) | 24 / 24 |
+| [2026](doc/adventofcode-2026.md) | 00 / 50 |
 
 *Numbers indicate solved / total problems.*
