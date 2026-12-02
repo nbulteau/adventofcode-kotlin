@@ -10,10 +10,80 @@ fun main() {
     val day = Day02(2026, 2)
     prettyPrintPartOne { day.partOne(data) }
     prettyPrintPartTwo { day.partTwo(data) }
+    prettyPrintPartTwo { day.partTwoOptimised(data) }
 }
 
-class Day02(year: Int, day: Int, title: String = "Day 2") : AdventOfCodeDay(year, day, title) {
-    fun partOne(data: String): Any = TODO("Implement part one")
+class Day02(year: Int, day: Int, title: String = "Fulminating Farmland") : AdventOfCodeDay(year, day, title) {
 
-    fun partTwo(data: String): Any = TODO("Implement part two")
+    private val colorOrder = "roygbv"
+    private val colorIndices = colorOrder.withIndex().associate { (index, color) -> color to index }
+
+    private fun distance(from: Int, to: Int): Int = (to - from + colorOrder.length - 1) % colorOrder.length + 1
+
+    fun partOne(data: String): Int {
+        val instructions = data.trim()
+
+        var totalDistance = 0
+        var currentColorIndex = colorIndices.getValue('r')
+        for (nextColor in instructions) {
+            val nextColorIndex = colorIndices.getValue(nextColor)
+            totalDistance += distance(currentColorIndex, nextColorIndex)
+            currentColorIndex = nextColorIndex
+        }
+
+        return totalDistance
+    }
+
+    fun partTwo(data: String): Int {
+        val instructions = data.trim()
+
+        val remainingInstructions = instructions.groupingBy { char -> char }.eachCount().toMutableMap()
+        var currentColorIndex = colorIndices.getValue('r')
+        var totalDistance = 0
+
+        repeat(instructions.length) {
+            var nextColor: Char? = null
+            var greatestDistance = Int.MIN_VALUE
+            for ((color, count) in remainingInstructions) {
+                if (count == 0) continue
+
+                val colorIndex = colorIndices.getValue(color)
+                val candidateDistance = distance(currentColorIndex, colorIndex)
+                if (candidateDistance > greatestDistance) {
+                    nextColor = color
+                    greatestDistance = candidateDistance
+                }
+            }
+
+            val selectedColor = checkNotNull(nextColor)
+            val selectedColorIndex = colorIndices.getValue(selectedColor)
+            totalDistance += greatestDistance
+            // Decrement the count of remaining instructions for the selected color
+            remainingInstructions[selectedColor] = remainingInstructions.getValue(selectedColor) - 1
+            currentColorIndex = selectedColorIndex
+        }
+
+        return totalDistance
+    }
+
+    fun partTwoOptimised(data: String): Int {
+        val counts = IntArray(colorOrder.length)
+        for (color in data.trim()) {
+            counts[colorIndices.getValue(color)]++
+        }
+
+        var currentColorIndex = colorIndices.getValue('r')
+        var totalDistance = 0
+        // After red, the furthest remaining color is the preceding one in the cycle.
+        for (offset in colorOrder.indices) {
+            val colorIndex = (colorOrder.length - offset) % colorOrder.length
+            val count = counts[colorIndex]
+            if (count == 0) continue
+
+            totalDistance += distance(currentColorIndex, colorIndex) + (count - 1) * colorOrder.length
+            currentColorIndex = colorIndex
+        }
+
+        return totalDistance
+    }
 }
