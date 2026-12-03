@@ -19,6 +19,8 @@ class Day03(year: Int, day: Int, title: String = "Foggy Forest") : AdventOfCodeD
         // Create a set for O(1) lookups of tree coordinates
         val treeLookup = trees.toHashSet()
 
+        // Part one counts only axis-aligned squares: their top edge is a pair of trees in the same row.
+        // Grouping by row avoids testing pairs that cannot form that edge.
         val treesByRow = trees.groupBy { (_, y) -> y }
         var squares = 0
 
@@ -30,6 +32,7 @@ class Day03(year: Int, day: Int, title: String = "Foggy Forest") : AdventOfCodeD
                 for (right in left + 1 until columns.size) {
                     val x1 = columns[left]
                     val x2 = columns[right]
+                    // A square's side length is the horizontal distance between its top corners.
                     val bottomY = y + (x2 - x1)
 
                     // Check if the bottom corners of the square exist
@@ -40,6 +43,8 @@ class Day03(year: Int, day: Int, title: String = "Foggy Forest") : AdventOfCodeD
             }
         }
 
+
+
         return squares
     }
 
@@ -48,17 +53,17 @@ class Day03(year: Int, day: Int, title: String = "Foggy Forest") : AdventOfCodeD
         // Create a set for O(1) lookups of tree coordinates
         val treeLookup = trees.toHashSet()
 
+        // Part two also counts tilted squares, so consider every pair of trees as a candidate edge.
         var squares = 0
         for ((x, y) in trees) {
-            // For each tree, check if it can be the top-left corner of a square
             for ((otherX, otherY) in trees) {
-                // Calculate the differences in x and y coordinates
+                // The pair defines one side; rotating its vector 90 degrees gives the offset to the other side.
                 val dx = otherX - x
                 val dy = otherY - y
-                // Skip if the other tree is not to the right or below the current tree
+                // Keep one consistent edge orientation to avoid counting the same square in reverse.
                 if (dx <= 0 || dy < 0) continue
 
-                // Check if the other two corners of the square exist
+                // The rotated vector locates the remaining two corners; both must contain trees.
                 if ((x - dy to y + dx) in treeLookup && (otherX - dy to otherY + dx) in treeLookup) {
                     squares++
                 }
