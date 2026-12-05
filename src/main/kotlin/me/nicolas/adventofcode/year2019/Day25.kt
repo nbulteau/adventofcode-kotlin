@@ -205,7 +205,6 @@ class Day25(year: Int, day: Int, title: String = "Cryostasis") : AdventOfCodeDay
     }
 
     // sendCommand uses try/catch rather than isClosedForSend checks to avoid delicate API warnings
-    @OptIn(DelicateCoroutinesApi::class)
     private suspend fun sendCommand(cmd: String, computer: NIC) {
         val seq = "$cmd\n"
         for (ch in seq) {
@@ -214,6 +213,7 @@ class Day25(year: Int, day: Int, title: String = "Cryostasis") : AdventOfCodeDay
             } catch (_: ClosedSendChannelException) {
                 return
             } catch (_: Throwable) {
+                currentCoroutineContext().ensureActive()
                 return
             }
         }
@@ -240,7 +240,6 @@ class Day25(year: Int, day: Int, title: String = "Cryostasis") : AdventOfCodeDay
      *    of items (drop/take) to find the correct weight combination; return the password
      *    string when found.
      */
-    @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
     fun exploreAll(program: Map<Long, Long>): String = runBlocking {
         val computer = NIC(
             memory = program.copyOf().toMutableMap(),
@@ -251,6 +250,7 @@ class Day25(year: Int, day: Int, title: String = "Cryostasis") : AdventOfCodeDay
             try {
                 computer.start()
             } catch (_: Throwable) {
+                ensureActive()
                 // ignore NIC start errors
             }
         }
@@ -445,7 +445,8 @@ class Day25(year: Int, day: Int, title: String = "Cryostasis") : AdventOfCodeDay
                 val job = launch {
                     try {
                         testComputer.start()
-                    } catch (_: Throwable) { /* ignore */
+                    } catch (_: Throwable) {
+                        ensureActive() /* ignore */
                     }
                 }
 
@@ -602,6 +603,9 @@ class Day25(year: Int, day: Int, title: String = "Cryostasis") : AdventOfCodeDay
             }
 
         } catch (e: Throwable) {
+            if (e is CancellationException) {
+                ensureActive()
+            }
             dbg("\nExploration aborted due to: ${e::class.simpleName}: ${e.message}")
             dbg("Explored rooms so far: ${visited.size}")
             dbg("Rooms (id -> name):")

@@ -20,6 +20,11 @@ class Day02(year: Int, day: Int, title: String = "Fulminating Farmland") : Adven
 
     private fun distance(from: Int, to: Int): Int = (to - from + colorOrder.length - 1) % colorOrder.length + 1
 
+    /**
+     * Part One: Sum the distance traveled while following the color instructions.
+     *
+     * Start at red and add the forward distance around the color cycle for each next color.
+     */
     fun partOne(data: String): Int {
         val instructions = data.trim()
 
@@ -34,6 +39,12 @@ class Day02(year: Int, day: Int, title: String = "Fulminating Farmland") : Adven
         return totalDistance
     }
 
+    /**
+     * Part Two: Reorder the instructions to travel as far as possible at each step.
+     *
+     * Repeatedly choose the remaining color farthest ahead from the current color,
+     * adding that distance before moving to the selected color.
+     */
     fun partTwo(data: String): Int {
         val instructions = data.trim()
 
@@ -66,6 +77,12 @@ class Day02(year: Int, day: Int, title: String = "Fulminating Farmland") : Adven
         return totalDistance
     }
 
+    /**
+     * Part Two: Compute the same greedy route using color counts instead of individual instructions.
+     *
+     * Once a color is selected, every additional occurrence of it adds one full cycle
+     * to the distance, so its contribution can be calculated in one step.
+     */
     fun partTwoOptimised(data: String): Int {
         val counts = IntArray(colorOrder.length)
         for (color in data.trim()) {

@@ -71,7 +71,7 @@ class Day13(year: Int, day: Int, title: String = "Care Package") : AdventOfCodeD
         val inputs = mutableListOf<Long>()
 
         var score = 0L
-        var ballX = 0
+        var ballX: Int
         var paddleX = 0
 
         // Game loop: process outputs and provide inputs until game halts

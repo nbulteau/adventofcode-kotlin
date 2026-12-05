@@ -14,6 +14,12 @@ fun main() {
 
 class Day03(year: Int, day: Int, title: String = "Foggy Forest") : AdventOfCodeDay(year, day, title) {
 
+    /**
+     * Part One: Count axis-aligned squares whose four corners contain trees.
+     *
+     * Group trees by row, use each same-row pair as the top corners, and check
+     * whether the two corresponding bottom corners also contain trees.
+     */
     fun partOne(data: String): Int {
         val trees = buildTrees(data)
         // Create a set for O(1) lookups of tree coordinates
@@ -48,6 +54,12 @@ class Day03(year: Int, day: Int, title: String = "Foggy Forest") : AdventOfCodeD
         return squares
     }
 
+    /**
+     * Part Two: Count squares in any orientation whose four corners contain trees.
+     *
+     * Treat each pair of trees as a candidate side, rotate its vector by 90 degrees
+     * to locate the other two corners, and count the square when both are occupied.
+     */
     fun partTwo(data: String): Int {
         val trees = buildTrees(data)
         // Create a set for O(1) lookups of tree coordinates

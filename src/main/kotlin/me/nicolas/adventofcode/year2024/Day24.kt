@@ -142,16 +142,16 @@ class Day24(year: Int, day: Int, title: String = "Crossed Wires") : AdventOfCode
             var z1: String? = null
             var c1: String? = null
             if (c0 != null) {
-                r1 = gateInstructions.find(c0!!, m1!!, "AND")
+                r1 = gateInstructions.find(c0, m1!!, "AND")
                 if (r1 == null) {
                     val temp = m1
                     m1 = n1
                     n1 = temp
                     swapped.addAll(listOf(m1!!, n1))
-                    r1 = gateInstructions.find(c0!!, m1, "AND")
+                    r1 = gateInstructions.find(c0, m1, "AND")
                 }
 
-                z1 = gateInstructions.find(c0!!, m1, "XOR")
+                z1 = gateInstructions.find(c0, m1, "XOR")
                 if (m1.startsWith("z")) {
                     val temp = m1
                     m1 = z1

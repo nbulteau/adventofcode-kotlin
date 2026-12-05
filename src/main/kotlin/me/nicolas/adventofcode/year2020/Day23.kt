@@ -88,7 +88,7 @@ class Day23(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, tit
                 if (previousCup == null) {
                     firstCup = newCup
                 } else {
-                    previousCup?.next = newCup
+                    previousCup.next = newCup
                 }
                 previousCup = newCup
                 cups[id] = newCup

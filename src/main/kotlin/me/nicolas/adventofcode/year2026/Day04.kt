@@ -15,6 +15,12 @@ fun main() {
 class Day04(year: Int, day: Int, title: String = "Perilous Pier") : AdventOfCodeDay(year, day, title) {
 
 
+    /**
+     * Part One: Sum the shortest instruction length that can produce each barcode.
+     *
+     * For every non-empty input line, test instruction lengths from shortest to longest
+     * and add the first length that is compatible with the barcode.
+     */
     fun partOne(data: String): Int {
         var result = 0
 
@@ -31,6 +37,12 @@ class Day04(year: Int, day: Int, title: String = "Perilous Pier") : AdventOfCode
         return result
     }
 
+    /**
+     * Part Two: Find the shortest instruction length for the barcode formed by all input lines.
+     *
+     * Join the non-empty lines, then find the smallest repeating instruction length
+     * that can produce the combined barcode.
+     */
     fun partTwo(data: String): Int {
         val oneBarcode = data.lines()
             .map { line -> line.trim() }

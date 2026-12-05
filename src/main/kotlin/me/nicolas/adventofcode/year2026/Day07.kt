@@ -13,7 +13,9 @@ fun main() {
 }
 
 class Day07(year: Int, day: Int, title: String = "Day 7") : AdventOfCodeDay(year, day, title) {
+    /** Part One: Puzzle-specific behavior has not been implemented yet. */
     fun partOne(data: String): Any = TODO("Implement part one")
 
+    /** Part Two: Puzzle-specific behavior has not been implemented yet. */
     fun partTwo(data: String): Any = TODO("Implement part two")
 }

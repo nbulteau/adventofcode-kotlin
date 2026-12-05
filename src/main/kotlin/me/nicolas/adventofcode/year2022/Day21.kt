@@ -75,10 +75,7 @@ private class Day21(year: Int, day: Int, title: String, lines: List<String>) : A
 
     fun Map<String, Monkey>.containsHumn(name: String): Boolean {
         // this is Humn !
-        if (name == "humn") {
-            return true
-        }
-        return when (val monkey = this[name]!!) {
+        return name == "humn" || when (val monkey = this[name]!!) {
             is Monkey.MonkeyValue -> false
             is Monkey.MonkeyOperator -> {
                 containsHumn(monkey.left) || containsHumn(monkey.right)

@@ -6,7 +6,8 @@ class GFG {
     // To represent a data point
 // corresponding to x and y = f(x)
     static class Data {
-        int x, y;
+        final int x;
+        final int y;
 
         public Data(int x, int y) {
             super();

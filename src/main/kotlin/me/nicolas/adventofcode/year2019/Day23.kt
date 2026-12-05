@@ -10,6 +10,7 @@ import me.nicolas.adventofcode.utils.AdventOfCodeDay
 import me.nicolas.adventofcode.utils.prettyPrintPartOne
 import me.nicolas.adventofcode.utils.prettyPrintPartTwo
 import me.nicolas.adventofcode.utils.readFileDirectlyAsText
+import kotlin.time.Duration.Companion.milliseconds
 
 // --- Day 23: Category Six ---
 // https://adventofcode.com/2019/day/23
@@ -76,7 +77,7 @@ class Day23(year: Int, day: Int, title: String = "Category Six") : AdventOfCodeD
                             }
                             latestDelivery = toSend.second
                         }
-                        delay(10) // Give the computers a chance to work
+                        delay(10.milliseconds) // Give the computers a chance to work
                     }
                 }
             }
