@@ -147,7 +147,7 @@ class Day23(year: Int, day: Int, title: String = "Category Six") : AdventOfCodeD
      *
      * This coroutine centralizes packet routing for the simulated network.
      */
-    private fun CoroutineScope.router(
+    internal fun CoroutineScope.router(
         droids: Array<NIC>,
         natChannel: SendChannel<Pair<Long, Long>>
     ): SendChannel<Triple<Long, Long, Long>> {

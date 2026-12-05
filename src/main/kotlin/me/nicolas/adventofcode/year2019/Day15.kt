@@ -195,7 +195,7 @@ class Day15(year: Int, day: Int, title: String = "") : AdventOfCodeDay(year, day
      * @param end Target position (oxygen system)
      * @return Minimum number of steps from start to end
      */
-    private fun findShortestPath(map: Map<Point, Status>, start: Point, end: Point): Int {
+    internal fun findShortestPath(map: Map<Point, Status>, start: Point, end: Point): Int {
         // Queue stores (position, distance from start)
         val queue = ArrayDeque<Pair<Point, Int>>()
         val visited = mutableSetOf<Point>()
@@ -245,7 +245,7 @@ class Day15(year: Int, day: Int, title: String = "") : AdventOfCodeDay(year, day
      * @param oxygenStart Position of the oxygen system
      * @return Time in minutes for oxygen to fill all accessible spaces
      */
-    private fun fillWithOxygen(map: Map<Point, Status>, oxygenStart: Point): Int {
+    internal fun fillWithOxygen(map: Map<Point, Status>, oxygenStart: Point): Int {
         // Queue stores (position, time when oxygen reaches this position)
         val queue = ArrayDeque<Pair<Point, Int>>()
         val filled = mutableSetOf<Point>()

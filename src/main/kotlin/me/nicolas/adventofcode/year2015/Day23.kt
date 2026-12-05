@@ -32,7 +32,7 @@ class Day23(year: Int, day: Int, title: String = "Opening the Turing Lock") : Ad
     }
 
     // Execute the instructions and update the registers
-    private fun executeInstructions(instructions: List<String>, registers: MutableMap<String, Int>) {
+    internal fun executeInstructions(instructions: List<String>, registers: MutableMap<String, Int>) {
         var pointer = 0
         while (pointer in instructions.indices) {
             val parts = instructions[pointer].split(" ", ", ")

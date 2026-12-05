@@ -45,7 +45,7 @@ class Day21(year: Int, day: Int, title: String = "RPG Simulator 20XX") : AdventO
         Item("Defense +3", 80, 0, 3)
     )
 
-    private data class Character(var hitPoints: Int, val damage: Int, val armor: Int)
+    internal data class Character(var hitPoints: Int, val damage: Int, val armor: Int)
 
     fun partOne(data: String): Int {
         val (hitPoints, damage, armor) = data.lines().map { line -> line.split(": ")[1].toInt() }
@@ -79,7 +79,7 @@ class Day21(year: Int, day: Int, title: String = "RPG Simulator 20XX") : AdventO
     }
 
     // Simulate the battle between the player and the boss and return true if the player wins
-    private fun simulateBattle(player: Character, boss: Character): Boolean {
+    internal fun simulateBattle(player: Character, boss: Character): Boolean {
         while (true) {
             boss.hitPoints -= maxOf(1, player.damage - boss.armor)
             if (boss.hitPoints <= 0) {

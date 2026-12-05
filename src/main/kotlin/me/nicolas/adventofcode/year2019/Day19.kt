@@ -34,26 +34,25 @@ class Day19(year: Int = 2019, day: Int = 19, title: String = "Tractor Beam") : A
     /**
      * Part one:
      *
-     * Count how many points are affected by the tractor beam in the 50x50 area
-     * with X and Y in the range [0, 49].
+     * Count how many points are affected in a square scan area (50x50 by default).
      *
      * Approach:
      * - Parse the IntCode program once into a list of Long values.
      * - Use `probe(...)` to run the IntCode program for each coordinate (x,y).
      *   `probe` creates a fresh `IntCodeProgram` per call but caches results so
      *   repeated probes don't re-run the IntCode.
-     * - Iterate over y=0..49 and x=0..49 and count how many probes return 1.
+     * - Iterate over the scan area and count how many probes return 1.
      *
      * Notes / edge cases:
      * - This function performs up to 2500 probes; performance is acceptable for part one.
      */
-    fun partOne(data: String): Int {
+    fun partOne(data: String, size: Int = 50): Int {
         val program = parseProgram(data)
         val cache = mutableMapOf<Pair<Int, Int>, Int>()
 
         var count = 0
-        for (y in 0 until 50) {
-            for (x in 0 until 50) {
+        for (y in 0 until size) {
+            for (x in 0 until size) {
                 if (probe(program, x, y, cache) == 1) count++
             }
         }
@@ -63,8 +62,8 @@ class Day19(year: Int = 2019, day: Int = 19, title: String = "Tractor Beam") : A
     /**
      * Part two:
      *
-     * Find the coordinates of the top-left corner of the first square of size
-     * 100x100 that fits entirely inside the tractor beam, and return x*10000 + y.
+     * Find the top-left corner of the first square (100x100 by default) that fits
+     * entirely inside the tractor beam, and return x*10000 + y.
      *
      * Approach:
      * - We scan rows starting from y = squareSize - 1 (the first row where a full
@@ -82,11 +81,10 @@ class Day19(year: Int = 2019, day: Int = 19, title: String = "Tractor Beam") : A
      * - Caching probe results avoids re-running expensive IntCode executions for
      *   already-checked coordinates.
      */
-    fun partTwo(data: String): Int {
+    fun partTwo(data: String, squareSize: Int = 100): Int {
         val program = parseProgram(data)
         val cache = mutableMapOf<Pair<Int, Int>, Int>()
 
-        val squareSize = 100
         var xStart = 0
         var y = squareSize - 1 // first row where a 100-high square could fit
 

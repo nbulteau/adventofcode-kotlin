@@ -15,7 +15,7 @@ fun main() {
 
 class Day10(year: Int, day: Int, title: String = "Elves Look, Elves Say") : AdventOfCodeDay(year, day, title) {
 
-    private fun lookAndSay(input: String): String {
+    internal fun lookAndSay(input: String): String {
         val result = StringBuilder()
         var count = 1
 

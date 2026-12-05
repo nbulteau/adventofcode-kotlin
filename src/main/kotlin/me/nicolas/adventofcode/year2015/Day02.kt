@@ -10,12 +10,13 @@ import me.nicolas.adventofcode.utils.readFileDirectlyAsText
 // https://adventofcode.com/2015/day/2
 fun main() {
     val data = readFileDirectlyAsText("/year2015/day02/data.txt")
-    val day = Day02(2015, 2, "I Was Told There Would Be No Math")
+    val day = Day02(2015, 2)
     prettyPrintPartOne { day.partOne(data) }
     prettyPrintPartTwo { day.partTwo(data) }
 }
 
-class Day02(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, title) {
+class Day02(year: Int, day: Int, title: String = "I Was Told There Would Be No Math") :
+    AdventOfCodeDay(year, day, title) {
 
     fun partOne(dimensions: String): Int {
         return dimensions.split("\n").sumOf { line ->

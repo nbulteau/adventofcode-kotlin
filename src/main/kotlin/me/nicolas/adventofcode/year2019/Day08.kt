@@ -10,10 +10,7 @@ fun main() {
     prettyPrintPartTwo { day.partTwo(data) }
 }
 
-class Day08(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, title) {
-
-    val width = 25
-    val height = 6
+class Day08(year: Int, day: Int, title: String, val width: Int = 25, val height: Int = 6) : AdventOfCodeDay(year, day, title) {
 
     /**
      * partOne : Find the layer that contains the fewest 0 digits. On that layer, what is the number of 1 digits multiplied by the number of 2 digits?
