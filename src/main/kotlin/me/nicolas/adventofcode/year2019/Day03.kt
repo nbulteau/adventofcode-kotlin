@@ -10,7 +10,6 @@ import kotlin.math.abs
 // --- Day 3: Crossed Wires ---
 // https://adventofcode.com/2019/day/3
 fun main() {
-    val training = readFileDirectlyAsText("/year2019/day03/training.txt")
     val data = readFileDirectlyAsText("/year2019/day03/data.txt")
     val day = Day03(2019, 3)
     prettyPrintPartOne { day.partOne(data) }
@@ -104,5 +103,4 @@ class Day03(year: Int, day: Int, title: String = "Crossed Wires") : AdventOfCode
             .minOf { it }
     }
 }
-
 

@@ -7,7 +7,6 @@ import me.nicolas.adventofcode.utils.readFileDirectlyAsText
 
 fun main() {
 
-    val training = readFileDirectlyAsText("/year2022/day17/training.txt")
     val data = readFileDirectlyAsText("/year2022/day17/data.txt")
 
     val day = Day17Pouet(2022, 17, "Pyroclastic Flow", data)

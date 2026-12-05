@@ -8,7 +8,6 @@ import java.util.*
 
 fun main() {
 
-    val training = readFileDirectlyAsText("/year2022/day05/training.txt")
     val data = readFileDirectlyAsText("/year2022/day05/data.txt")
 
     val lines = data.split("\n\n")
@@ -18,7 +17,7 @@ fun main() {
     prettyPrintPartTwo { day.partTwo(lines) }
 }
 
-private class Day05(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, title) {
+internal class Day05(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, title) {
 
     fun partOne(lines: List<String>): String {
         val stacksOfCrates = buildStacksOfCrates(lines)
@@ -50,14 +49,16 @@ private class Day05(year: Int, day: Int, title: String) : AdventOfCodeDay(year, 
     }
 
     private fun buildStacksOfCrates(lines: List<String>): List<Stack<String>> {
-        val stacks = lines.first().split("\n")
+        val drawing = lines.first().split("\n")
+        val stackCount = drawing.last().trim().split(Regex("\\s+")).size
+        val stacks = drawing
             .reversed()
             .drop(1)
             .map { it.windowed(3, 4) }
 
-        val stacksOfCrates = (0..8).map { Stack<String>() }
+        val stacksOfCrates = List(stackCount) { Stack<String>() }
         for (line in stacks) {
-            for (index in 0..stacks.size) {
+            for (index in stacksOfCrates.indices) {
                 val crate = line.getOrNull(index)
                 if (!crate.isNullOrBlank()) {
                     stacksOfCrates[index].push(crate)

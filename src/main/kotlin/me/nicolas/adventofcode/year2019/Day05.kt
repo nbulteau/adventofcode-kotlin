@@ -10,8 +10,6 @@ import me.nicolas.adventofcode.utils.readFileDirectlyAsText
 // https://adventofcode.com/2019/day/5
 fun main() {
 
-    val training = readFileDirectlyAsText("/year2019/day05/training.txt")
-
     val data = readFileDirectlyAsText("/year2019/day05/data.txt")
 
     val inputs = data.split(",").map { it.toLong() }
@@ -64,5 +62,4 @@ class Day05(year: Int, day: Int, title: String = "Sunny with a Chance of Asteroi
         return output.last()
     }
 }
-
 

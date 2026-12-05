@@ -16,20 +16,18 @@ fun main() {
 
 class Day02(year: Int, day: Int, title: String = "1202 Program Alarm") : AdventOfCodeDay(year, day, title) {
 
-    fun partOne(data: String): Int {
+    fun partOne(data: String, noun: Int = 12, verb: Int = 2): Int {
         val program: IntArray = data.split(",").map { it.toInt() }.toIntArray()
 
-        program[1] = 12
-        program[2] = 2
+        program[1] = noun
+        program[2] = verb
         program.execute()
 
         return program[0]
     }
 
-    fun partTwo(data: String): Int {
+    fun partTwo(data: String, expected: Int = 19690720): Int {
         val program: IntArray = data.split(",").map { it.toInt() }.toIntArray()
-
-        val expected = 19690720
 
         for (noun in 0..99) {
             for (verb in 0..99) {
@@ -63,4 +61,3 @@ class Day02(year: Int, day: Int, title: String = "1202 Program Alarm") : AdventO
         }
     }
 }
-

@@ -7,7 +7,6 @@ import me.nicolas.adventofcode.utils.readFileDirectlyAsText
 import kotlin.math.max
 
 fun main() {
-    val training = readFileDirectlyAsText("/year2022/day16/training.txt")
     val data = readFileDirectlyAsText("/year2022/day16/data.txt")
 
     val inputs = data.split("\n")
@@ -17,7 +16,7 @@ fun main() {
     prettyPrintPartTwo { day.partTwo("AA", 26) }
 }
 
-private class Day16(year: Int, day: Int, title: String, inputs: List<String>) : AdventOfCodeDay(year, day, title) {
+internal class Day16(year: Int, day: Int, title: String, inputs: List<String>) : AdventOfCodeDay(year, day, title) {
     private val valves = buildValves(inputs)
 
     fun partOne(start: String, minutes: Int): Int {
@@ -140,5 +139,4 @@ private class Day16(year: Int, day: Int, title: String, inputs: List<String>) : 
         }
     }
 }
-
 

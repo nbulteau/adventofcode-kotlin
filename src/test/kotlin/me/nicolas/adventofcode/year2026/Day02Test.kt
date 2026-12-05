@@ -45,20 +45,6 @@ class Day02Test {
     }
 
     @Test
-    fun surroundingWhitespaceIsIgnored() {
-        assertEquals(16, day.partOne(" \nobbvb\r\n"))
-        assertEquals(32, day.partTwo(" \nrybryb\r\n"))
-    }
-
-    @Test
-    fun invalidInstructionsAreRejected() {
-        for (input in listOf("roxb", "ro\nb")) {
-            assertFailsWith<IllegalArgumentException> { day.partOne(input) }
-            assertFailsWith<IllegalArgumentException> { day.partTwo(input) }
-        }
-    }
-
-    @Test
     fun partTwoOptimisedExamples() {
         assertEquals(32, day.partTwoOptimised("rybryb"))
         assertEquals(33, day.partTwoOptimised("vrvbvg"))

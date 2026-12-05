@@ -8,7 +8,6 @@ import kotlin.math.abs
 
 fun main() {
 
-    val training = readFileDirectlyAsText("/year2022/day09/training.txt")
     val data = readFileDirectlyAsText("/year2022/day09/data.txt")
 
     val lines = data.split("\n")
@@ -18,7 +17,7 @@ fun main() {
     prettyPrintPartTwo { day.solve(lines, 10) }
 }
 
-private class Day09(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, title) {
+internal class Day09(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, title) {
 
     private val motions = mapOf("R" to Pair(0, 1), "L" to Pair(0, -1), "D" to Pair(1, 0), "U" to Pair(-1, 0))
 

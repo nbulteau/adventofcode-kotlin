@@ -7,7 +7,6 @@ import me.nicolas.adventofcode.utils.readFileDirectlyAsText
 import kotlin.math.min
 
 fun main() {
-    val training = readFileDirectlyAsText("/year2022/day19/training.txt")
     val data = readFileDirectlyAsText("/year2022/day19/data.txt")
 
     val inputs = data.split("\n")
@@ -18,7 +17,7 @@ fun main() {
 }
 
 
-private class Day19(year: Int, day: Int, title: String, inputs: List<String>) :
+internal class Day19(year: Int, day: Int, title: String, inputs: List<String>) :
     AdventOfCodeDay(year, day, title) {
 
     private data class Blueprint(
@@ -201,5 +200,4 @@ private class Day19(year: Int, day: Int, title: String, inputs: List<String>) :
         return best
     }
 }
-
 

@@ -5,10 +5,8 @@ import me.nicolas.adventofcode.utils.prettyPrintPartOne
 import me.nicolas.adventofcode.utils.prettyPrintPartTwo
 import me.nicolas.adventofcode.utils.readFileDirectlyAsText
 import kotlin.math.abs
-import kotlin.math.max
 
 fun main() {
-    val training = readFileDirectlyAsText("/year2022/day15/training.txt")
     val data = readFileDirectlyAsText("/year2022/day15/data.txt")
 
     val inputs = data.split("\n")
@@ -18,13 +16,12 @@ fun main() {
     prettyPrintPartTwo { day.partTwo(inputs) }
 }
 
-private class Day15(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, title) {
+internal class Day15(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, title) {
 
-    fun partOne(inputs: List<String>): Int {
+    fun partOne(inputs: List<String>, y: Int = 2_000_000): Int {
         val row = mutableMapOf<Int, Char>()
         val sensors = build(inputs)
 
-        val y = 2000000
         sensors.forEach { (sensor, beacon) ->
             val distance = sensor.manhattanDistance(beacon).toInt()
             for (x in sensor.first - distance..sensor.first + distance) {
@@ -52,27 +49,37 @@ private class Day15(year: Int, day: Int, title: String) : AdventOfCodeDay(year, 
      *   10 ....B############...........
      *
      */
-    fun partTwo(inputs: List<String>): Long {
+    fun partTwo(inputs: List<String>, maxCoordinate: Int = 4_000_000): Long {
         val sensors = build(inputs)
 
-        for (x in 0..4000000) {
+        for (x in 0..maxCoordinate) {
             val ranges = mutableListOf<Pair<Long, Long>>()
             sensors.forEach { (sensor, beacon) ->
                 val distance = sensor.manhattanDistance(beacon)
                 val diff = distance - abs(x - sensor.first)
                 if (diff >= 0) {
-                    ranges.add(Pair(sensor.second - diff, sensor.second + diff))
+                    val start = maxOf(0L, sensor.second - diff)
+                    val end = minOf(maxCoordinate.toLong(), sensor.second + diff)
+                    if (start <= end) {
+                        ranges.add(Pair(start, end))
+                    }
                 }
             }
 
             ranges.sortBy { it.first }
 
-            var rightBound = 0L
+            var nextAvailableY = 0L
             for (range in ranges) {
-                if (range.first > rightBound) {
-                    return x * 4000000L + (range.first - 1) // Don't forget minus 1 !
+                if (range.first > nextAvailableY) {
+                    return x * 4_000_000L + nextAvailableY
                 }
-                rightBound = max(rightBound, range.second)
+                nextAvailableY = maxOf(nextAvailableY, range.second + 1)
+                if (nextAvailableY > maxCoordinate) {
+                    break
+                }
+            }
+            if (nextAvailableY <= maxCoordinate) {
+                return x * 4_000_000L + nextAvailableY
             }
         }
 
@@ -90,5 +97,3 @@ private class Day15(year: Int, day: Int, title: String) : AdventOfCodeDay(year, 
     private fun Pair<Int, Int>.manhattanDistance(other: Pair<Int, Int>): Long =
         abs(this.first - other.first).toLong() + abs(this.second - other.second).toLong()
 }
-
-

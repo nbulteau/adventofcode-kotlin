@@ -8,7 +8,6 @@ import kotlin.math.max
 import kotlin.math.min
 
 fun main() {
-    val training = readFileDirectlyAsText("/year2022/day14/training.txt")
     val data = readFileDirectlyAsText("/year2022/day14/data.txt")
 
     val inputs = data.split("\n")
@@ -18,7 +17,7 @@ fun main() {
     prettyPrintPartTwo { day.partTwo(inputs) }
 }
 
-private class Day14(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, title) {
+internal class Day14(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, title) {
 
     fun partOne(inputs: List<String>): Int {
         val (cave, sourceOfTheSand) = buildCave(inputs)
@@ -147,5 +146,4 @@ private class Day14(year: Int, day: Int, title: String) : AdventOfCodeDay(year, 
         println()
     }
 }
-
 

@@ -6,7 +6,6 @@ import me.nicolas.adventofcode.utils.prettyPrintPartTwo
 import me.nicolas.adventofcode.utils.readFileDirectlyAsText
 
 fun main() {
-    val training = readFileDirectlyAsText("/year2022/day18/training.txt")
     val data = readFileDirectlyAsText("/year2022/day18/data.txt")
 
     val inputs = data.split("\n")
@@ -16,7 +15,7 @@ fun main() {
     prettyPrintPartTwo { day.partTwo() }
 }
 
-private class Day18(year: Int, day: Int, title: String, inputs: List<String>) : AdventOfCodeDay(year, day, title) {
+internal class Day18(year: Int, day: Int, title: String, inputs: List<String>) : AdventOfCodeDay(year, day, title) {
 
     private val cubes = inputs.map { line ->
         val (x, y, z) = line.split(",")
@@ -67,5 +66,4 @@ private class Day18(year: Int, day: Int, title: String, inputs: List<String>) : 
         )
     }
 }
-
 

@@ -88,6 +88,39 @@ class Day24(year: Int, day: Int, title: String = "Arithmetic Logic Unit") : Adve
         return nomad.search(1..9)
     }
 
+    internal fun executeProgram(program: String, input: List<Long>): Map<Char, Long> {
+        val registers = mutableMapOf('w' to 0L, 'x' to 0L, 'y' to 0L, 'z' to 0L)
+        val inputValues = input.iterator()
+
+        fun valueOf(operand: String): Long =
+            operand.singleOrNull()?.let { registers[it] } ?: operand.toLong()
+
+        for (line in program.lineSequence().filter { it.isNotBlank() }) {
+            val instruction = line.trim().split(Regex("\\s+"))
+            val operation = instruction[0]
+            val register = instruction[1].single()
+            val operand = instruction.getOrNull(2)
+
+            if (operation == "inp") {
+                registers[register] = inputValues.next()
+                continue
+            }
+
+            val left = registers.getValue(register)
+            val right = valueOf(checkNotNull(operand))
+            registers[register] = when (operation) {
+                "add" -> left + right
+                "mul" -> left * right
+                "div" -> left / right
+                "mod" -> left % right
+                "eql" -> if (left == right) 1L else 0L
+                else -> throw IllegalArgumentException("Unsupported ALU operation: $operation")
+            }
+        }
+
+        return registers
+    }
+
     data class Block(private val a: Int, private val b: Int, private val c: Int) {
 
         /**

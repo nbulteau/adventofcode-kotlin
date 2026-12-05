@@ -7,7 +7,6 @@ import me.nicolas.adventofcode.utils.readFileDirectlyAsText
 
 fun main() {
 
-    val training = readFileDirectlyAsText("/year2022/day02/training.txt")
     val data = readFileDirectlyAsText("/year2022/day02/data.txt")
 
     val lines = data.split("\n")
@@ -65,5 +64,4 @@ class Day02(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, tit
         }
     }
 }
-
 

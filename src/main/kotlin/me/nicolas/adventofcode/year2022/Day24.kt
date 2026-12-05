@@ -6,7 +6,6 @@ import me.nicolas.adventofcode.utils.prettyPrintPartTwo
 import me.nicolas.adventofcode.utils.readFileDirectlyAsText
 
 fun main() {
-    val training = readFileDirectlyAsText("/year2022/day24/training.txt")
     val data = readFileDirectlyAsText("/year2022/day24/data.txt")
 
     val inputs = data.split("\n")
@@ -19,7 +18,7 @@ fun main() {
 /**
  * Faster solution using Breadth-First Search.
  */
-private class Day24(year: Int, day: Int, title: String, inputs: List<String>) : AdventOfCodeDay(year, day, title) {
+internal class Day24(year: Int, day: Int, title: String, inputs: List<String>) : AdventOfCodeDay(year, day, title) {
 
     private val valley: Valley = buildValley(inputs)
     private val start: Pair<Int, Int> = Pair(inputs.first().indexOfFirst { it == '.' }, 0)
@@ -62,7 +61,7 @@ private class Day24(year: Int, day: Int, title: String, inputs: List<String>) : 
 
                 // Add neighbours that will be open to move to on the next turn.
                 neighbours
-                    .filter { it == this.start || (nextMapState.inInBounds(it) && nextMapState.isOpen(it)) }
+                    .filter { it == start || (nextMapState.inInBounds(it) && nextMapState.isOpen(it)) }
                     .forEach { neighbour ->
                         queue.add(path.next(neighbour))
                     }

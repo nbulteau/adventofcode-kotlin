@@ -8,9 +8,6 @@ import me.nicolas.adventofcode.utils.readFileDirectlyAsText
 // https://adventofcode.com/2019/day/6
 fun main() {
 
-    val training = readFileDirectlyAsText("/year2019/day06/training.txt")
-    val trainingPartTwo = readFileDirectlyAsText("/year2019/day06/trainingPartTwo.txt")
-
     val data = readFileDirectlyAsText("/year2019/day06/data.txt")
     val day = Day06(2019, 6)
     prettyPrintPartOne { day.partOne(data) }
@@ -70,4 +67,3 @@ class Day06(year: Int, day: Int, title: String = "Universal Orbit Map") : Advent
         } ?: path
     }
 }
-

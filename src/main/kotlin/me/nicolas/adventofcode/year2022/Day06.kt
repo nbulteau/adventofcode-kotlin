@@ -7,7 +7,6 @@ import me.nicolas.adventofcode.utils.readFileDirectlyAsText
 
 fun main() {
 
-    val training = readFileDirectlyAsText("/year2022/day06/training.txt")
     val data = readFileDirectlyAsText("/year2022/day06/data.txt")
 
     val day = Day06(2022, 6, "Tuning Trouble")
@@ -17,13 +16,13 @@ fun main() {
     prettyPrintPartOne { day.solveWithSet(14, data) }
 }
 
-private class Day06(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, title) {
+internal class Day06(year: Int, day: Int, title: String) : AdventOfCodeDay(year, day, title) {
 
     fun solve(capacity: Int, datastream: String): Int {
         val bufferOfFour = FifoFixedSizeQueue(capacity)
-        return (capacity..datastream.length).first {
+        return (capacity - 1 until datastream.length).first {
             bufferOfFour.offer(datastream[it]).isStartOfPacketMarker()
-        }
+        } + 1
     }
 
     fun solveWithSet(capacity: Int, datastream: String): Int {
