@@ -8,7 +8,7 @@
 | 04  | Perilous Pier        | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day04.kt) [\[AoC\]](https://adventofcode.com/2026/day/4)  |
 | 05  | Rhythmic Factory     | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day05.kt) [\[AoC\]](https://adventofcode.com/2026/day/5)  |
 | 06  | Obscured Airfield    | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day06.kt) [\[AoC\]](https://adventofcode.com/2026/day/6)  |
-| 07  | TBD                  | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day07.kt) [\[AoC\]](https://adventofcode.com/2026/day/7)  |
+| 07  | Lava Flows           | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day07.kt) [\[AoC\]](https://adventofcode.com/2026/day/7)  |
 | 08  | TBD                  | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day08.kt) [\[AoC\]](https://adventofcode.com/2026/day/8)  |
 | 09  | TBD                  | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day09.kt) [\[AoC\]](https://adventofcode.com/2026/day/9)  |
 | 10  | TBD                  | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day10.kt) [\[AoC\]](https://adventofcode.com/2026/day/10) |
