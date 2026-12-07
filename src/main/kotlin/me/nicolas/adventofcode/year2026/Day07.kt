@@ -21,7 +21,7 @@ fun main() {
     prettyPrintPartTwo { day.partTwoUsingZ3(data) }
 }
 
-class Day07(year: Int, day: Int, title: String = "Day 7") : AdventOfCodeDay(year, day, title) {
+class Day07(year: Int, day: Int, title: String = "Lava Flows") : AdventOfCodeDay(year, day, title) {
 
     private companion object {
         val absolutePattern = Regex(pattern = """([A-Z]+) is at ([+-]?\d+),([+-]?\d+)""")
