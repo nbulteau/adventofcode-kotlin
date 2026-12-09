@@ -1,6 +1,9 @@
 package me.nicolas.adventofcode.year2026
 
-import me.nicolas.adventofcode.utils.*
+import me.nicolas.adventofcode.utils.AdventOfCodeDay
+import me.nicolas.adventofcode.utils.prettyPrintPartOne
+import me.nicolas.adventofcode.utils.prettyPrintPartTwo
+import me.nicolas.adventofcode.utils.readFileDirectlyAsText
 
 fun main() {
     val data = readFileDirectlyAsText("/year2026/day09/data.txt")
@@ -11,385 +14,236 @@ fun main() {
 
 class Day09(year: Int, day: Int, title: String = "Peaceful Parlor") : AdventOfCodeDay(year, day, title) {
 
-    // Represents the four cardinal directions and their corresponding row and column offsets.
-    private enum class Direction(val rowOffset: Int, val columnOffset: Int) {
-        UP(-1, 0),
-        RIGHT(0, 1),
-        DOWN(1, 0),
-        LEFT(0, -1);
+    // Each tile is either an obstruction, a damaged trace with six possible shapes, or an intact trace with a known shape.
+    private enum class Direction(val dx: Int, val dy: Int) {
+        UP(0, -1), RIGHT(1, 0), DOWN(0, 1), LEFT(-1, 0);
 
-        fun opposite(): Direction = entries[(ordinal + 2) % entries.size]
-
-        fun offset(): Point = Point(columnOffset, rowOffset)
+        val opposite: Direction get() = entries[(ordinal + 2) % entries.size]
     }
 
-    // Represents the possible trace shapes and their connections to neighboring tiles.
-    private enum class TraceShape(val connections: Set<Direction>) {
-        VERTICAL(setOf(Direction.UP, Direction.DOWN)),
-        HORIZONTAL(setOf(Direction.LEFT, Direction.RIGHT)),
-        NORTH_EAST(setOf(Direction.UP, Direction.RIGHT)),
-        NORTH_WEST(setOf(Direction.UP, Direction.LEFT)),
-        SOUTH_EAST(setOf(Direction.DOWN, Direction.RIGHT)),
-        SOUTH_WEST(setOf(Direction.DOWN, Direction.LEFT));
+    // Each trace shape has a tile character, a print time cost, and a set of directions in which it connects to neighbors.
+    private enum class TraceShape(val tile: Char, val cost: Int, vararg directions: Direction) {
+        VERTICAL('|', 2, Direction.UP, Direction.DOWN),
+        HORIZONTAL('-', 3, Direction.LEFT, Direction.RIGHT),
+        SOUTH_EAST('F', 5, Direction.DOWN, Direction.RIGHT),
+        SOUTH_WEST('7', 7, Direction.DOWN, Direction.LEFT),
+        NORTH_EAST('L', 11, Direction.UP, Direction.RIGHT),
+        NORTH_WEST('J', 13, Direction.UP, Direction.LEFT);
 
-        fun connects(direction: Direction): Boolean = direction in connections
+        val connections = directions.toSet()
 
-        companion object {
-            fun from(tile: Char): TraceShape = when (tile) {
-                '|' -> VERTICAL
-                '-' -> HORIZONTAL
-                'L' -> NORTH_EAST
-                'J' -> NORTH_WEST
-                'F' -> SOUTH_EAST
-                '7' -> SOUTH_WEST
-                else -> throw IllegalArgumentException("Not a trace shape: $tile")
-            }
-        }
+        // Shift 1 left by the shape's enum position (ordinal), giving each shape a distinct bit:
+        // 1, 2, 4, 8, 16, or 32. Combining these bits represents a tile's possible shapes.
+        // for example, VERTICAL (000001) or SOUTH_EAST (000100) gives the domain 000101 (5).
+        // To test membership, use bitwise AND: 000101 and 000100 is 000100, so SOUTH_EAST
+        // is present; 000101 and 000010 is zero, so HORIZONTAL is absent.
+        // To remove SOUTH_EAST, AND the domain with the inverse of its bit:
+        // 000101 and 111011 = 000001, leaving only VERTICAL (shown here using six bits).
+        // To add SOUTH_EAST back, use bitwise OR: 000001 or 000100 = 000101.
+        // A domain has exactly one shape when Integer.bitCount(domain) == 1:
+        // bitCount(000100) is 1, whereas bitCount(000101) is 2 and bitCount(0) is 0.
+        // More generally, Integer.bitCount(domain) counts the possible shapes: for example,
+        // 010101 has three set bits, so Integer.bitCount(0b010101) returns 3.
+        // A domain is empty when domain == 0: for example, removing the only shape from
+        // 000100 gives 000000. On the board, zero also represents an obstruction.
+        // The bitmask containing all shapes is (1 << entries.size) - 1.
+        val bit: Int get() = 1 shl ordinal
     }
 
     /**
-     * Resolves each tile's possible trace shapes by repeatedly removing shapes incompatible with their
-     * neighbors, then calculates the print time from the shapes that remain uniquely determined.
+     * Deduce the shapes that are forced by local constraints:
+     * 1. Start each damaged tile with all six possible shapes and each intact tile with its known shape.
+     * 2. Remove shapes that cannot agree with a neighboring tile, an obstruction, or the board edge.
+     * 3. Repeat whenever a domain changes, until no further shape can be eliminated.
+     * 4. Sum the print times of tiles whose domain contains exactly one shape.
+     *
+     * This part uses local deductions only; it does not require the traces to form a single loop.
      */
     fun partOne(data: String): Long {
+        val board = Board(data)
+        // Propagate the initial constraints before calculating the print time.
+        board.propagate(initial = board.active.toList())
 
-        val (board, domains) = buildBoard(data)
-
-        // Constraint propagation: repeatedly filter each tile's domain to only include shapes compatible with their neighbors
-        var changed: Boolean
-        do {
-            changed = false
-            for (row in board.rows) {
-                for (column in board.columns) {
-                    val point = Point(column, row)
-                    val currentDomain = domains[point]
-                    if (currentDomain.isEmpty()) continue
-
-                    // Filter the current domain to only include shapes that are compatible with their neighbors
-                    val compatibleShapes = currentDomain.filter { shape ->
-                        Direction.entries.all { direction ->
-                            val neighbor = point + direction.offset()
-                            val connects = shape.connects(direction)
-
-                            // Check if the neighbor is out of bounds
-                            if (neighbor !in board) {
-                                !connects
-                            } else {
-                                val neighborDomain = domains[neighbor]
-                                // or has an empty domain
-                                if (neighborDomain.isEmpty()) {
-                                    !connects
-                                } else {
-                                    // and if so, the current shape must not connect in that direction
-                                    neighborDomain.any { neighborShape ->
-                                        neighborShape.connects(direction.opposite()) == connects
-                                    }
-                                }
-                            }
-                        }
-                    }.toSet()
-
-                    // If the compatible shapes are fewer than the current domain, update the domain and mark as changed
-                    if (compatibleShapes.size != currentDomain.size) {
-                        currentDomain.retainAll(compatibleShapes)
-                        changed = true
-                    }
-                }
-            }
-        } while (changed)
-
-        return this.processPrintTime(domains)
+        return board.printTime()
     }
 
     /**
-     * Finds the single closed circuit through the non-obstructed tiles and calculates its print time.
+     * Complete the board using the same domains and propagation as part one:
+     * 1. Apply all immediate local deductions.
+     * 2. Pick an unresolved tile with the fewest possible shapes, and try each shape in turn.
+     * 3. Propagate that choice; reject contradictions and closed loops that leave tiles outside.
+     * 4. Backtrack on failure, restoring the domains changed by the attempt, and try another shape.
      *
-     * Model each non-obstructed tile as a graph vertex and each orthogonal adjacency as an edge.
-     * Fixed traces determine selected or rejected edges; every vertex must end with exactly two selected edges.
-     * Propagate these degree constraints, then use backtracking to decide remaining edges, undoing each failed branch.
-     * Reject any completed cycle that does not contain every vertex.
-     *
-     * Finally, infer each tile's shape from its selected edges and sum its weighted print time.
+     * Once every tile has a shape, compatible neighbors form closed loops: each tile has exactly
+     * two connections. Rejecting a loop that omits tiles therefore ensures the result is one circuit.
      */
     fun partTwo(data: String): Long {
+        val board = Board(data)
+        // Propagate the initial constraints before searching for a solution.
+        board.propagate(initial = board.active.toList())
+        // The search will fail if the board has no valid closed circuit.
+        require(value = board.solve()) { "The mainboard has no valid closed circuit" }
 
-        val rows = data.lineSequence()
-            .filter(predicate = String::isNotBlank)
-            .map(transform = String::toList)
-            .toList()
+        return board.printTime()
+    }
 
-        val height = rows.size
-        val width = rows.first().size
-        val points = ArrayList<Point>()
-        val pointIndices = Array(height) { IntArray(width) { -1 } }
-        for (row in 0 until height) {
-            for (column in 0 until width) {
-                if (rows[row][column] != '#') {
-                    pointIndices[row][column] = points.size
-                    points.add(Point(column, row))
+    /**
+     * A domain is a bit set of possible shapes, with one bit per TraceShape. A singleton bit means
+     * a known shape, all six bits mean an initially damaged tile, and zero represents an obstruction.
+     * Grid positions are flattened to row * width + column.
+     */
+    private class Board(data: String) {
+
+        private val rows = data.lineSequence().filter(String::isNotBlank).toList()
+        private val width = rows.first().length
+        private val height = rows.size
+        private val domains = IntArray(width * height) { index ->
+            when (val tile = rows[index / width][index % width]) {
+                '#' -> 0
+                // A damaged tile can be any of the six shapes; an intact tile has a known shape.
+                '.' -> (1 shl TraceShape.entries.size) - 1
+                else -> TraceShape.entries.single { it.tile == tile }.bit
+            }
+        }
+        val active = domains.indices.filter { domains[it] != 0 }
+
+        // Cache adjacent non-obstructed tiles; -1 represents either an obstruction or the board edge.
+        private val neighbors = Array(domains.size) { index ->
+            IntArray(Direction.entries.size) { d ->
+                val direction = Direction.entries[d]
+                val x = index % width + direction.dx
+                val y = index / width + direction.dy
+                // If the neighbor is out of bounds or an obstruction, return -1; otherwise return its index.
+                if (x in 0 until width && y in 0 until height && domains[y * width + x] != 0) {
+                    y * width + x
+                } else {
+                    -1
                 }
             }
         }
 
-        // Represents an edge between two points and the direction from the first point to the second.
-        data class Edge(val first: Int, val second: Int, val directionFromFirst: Direction)
+        // connecting[d] contains the bits for shapes that have a connection in direction d.
+        private val connecting = IntArray(Direction.entries.size) { d ->
+            TraceShape.entries.filter { Direction.entries[d] in it.connections }
+                .fold(initial = 0) { mask, shape -> mask or shape.bit }
+        }
 
-        // Build the graph of edges between non-obstructed tiles, tracking incident edges and edge indices for each point and direction.
-        val edges = mutableListOf<Edge>()
-        // incidentEdges[pointIndex] = list of edge indices incident to that point
-        val incidentEdges = Array(points.size) { mutableListOf<Int>() }
-        // edgeByPointAndDirection[pointIndex][direction.ordinal] = edge index of the edge in that direction, or -1 if no edge exists
-        val edgeByPointAndDirection = Array(points.size) { IntArray(Direction.entries.size) { -1 } }
+        // Save old domains so a failed search branch can undo its changes without copying the board.
+        private val trail = mutableListOf<Pair<Int, Int>>()
 
-        // For each point, check its right and down neighbors to create edges, ensuring they are within bounds and not obstructed.
-        for ((index, point) in points.withIndex()) {
-            for (direction in listOf(Direction.RIGHT, Direction.DOWN)) {
-                val neighborPoint = point + direction.offset()
-                // Skip if the neighbor is out of bounds or obstructed
-                if (neighborPoint.x !in 0 until width || neighborPoint.y !in 0 until height) continue
-                val neighborIndex = pointIndices[neighborPoint.y][neighborPoint.x]
-                // Skip if the neighbor is obstructed
-                if (neighborIndex < 0) continue
-
-                val edgeIndex = edges.size
-                edges.add(Edge(index, neighborIndex, direction))
-                incidentEdges[index].add(edgeIndex)
-                incidentEdges[neighborIndex].add(edgeIndex)
-                edgeByPointAndDirection[index][direction.ordinal] = edgeIndex
-                edgeByPointAndDirection[neighborIndex][direction.opposite().ordinal] = edgeIndex
+        private fun update(index: Int, domain: Int) {
+            if (domains[index] != domain) {
+                trail.add(index to domains[index])
+                domains[index] = domain
             }
         }
 
-        val edgeStates = ByteArray(edges.size)
-        val selectedDegrees = IntArray(points.size)
-        // States are 1 (trace connection), -1 (no connection), and 0 (not decided yet).
-        // The trail records assignments so a failed search branch can undo only its own changes.
-        val trail = mutableListOf<Int>()
+        /**
+         * Remove shapes unsupported by neighboring domains. For each shared edge, both tiles must
+         * either connect to each other or both leave the edge unconnected. If the neighbor can only
+         * do one of those, discard shapes that do the other. An absent neighbor cannot connect.
+         *
+         * Propagate changes with a BFS-style work queue: process tiles in FIFO order and enqueue their neighbors
+         * whenever a domain shrinks.
+         * Unlike a standard BFS, a tile can be queued again after processing because a later change may constrain it further.
+         * Stop when the queue is empty, or return false as soon as a tile has no possible shape.
+         */
+        fun propagate(initial: List<Int>): Boolean {
+            val queue = ArrayDeque<Int>()
+            val queued = BooleanArray(domains.size)
 
-        // Assigns a state (selected or rejected) to an edge and propagates the constraints to its incident points.
-        fun assign(edgeIndex: Int, selected: Boolean, queue: ArrayDeque<Int>): Boolean {
-            val newState: Byte = if (selected) 1 else -1
-            val oldState = edgeStates[edgeIndex]
-            // Repeating the same decision is harmless; contradicting an earlier decision invalidates this branch.
-            if (oldState == newState) return true
-            if (oldState != 0.toByte()) return false
-
-            edgeStates[edgeIndex] = newState
-            trail.add(edgeIndex)
-            val edge = edges[edgeIndex]
-            if (selected) {
-                selectedDegrees[edge.first]++
-                selectedDegrees[edge.second]++
-            }
-            queue.add(edge.first)
-            queue.add(edge.second)
-
-            // Once a selected component closes into a cycle, it cannot connect to any other tile
-            // without exceeding degree two. Reject it unless it already contains the entire board.
-            if (selected &&
-                selectedDegrees[edge.first] == 2 &&
-                selectedDegrees[edge.second] == 2
-            ) {
-                val visited = BooleanArray(points.size)
-                val component = ArrayDeque<Int>()
-                component.add(edge.first)
-                visited[edge.first] = true
-                var vertexCount = 0
-                var edgeCount = 0
-                // Count selected edges and vertices in this component; a closed degree-two component has E == V.
-                while (component.isNotEmpty()) {
-                    val vertex = component.removeFirst()
-                    vertexCount++
-                    for (connectedEdgeIndex in incidentEdges[vertex]) {
-                        if (edgeStates[connectedEdgeIndex] != 1.toByte()) continue
-                        edgeCount++
-                        val connectedEdge = edges[connectedEdgeIndex]
-                        val neighbor = if (connectedEdge.first == vertex) {
-                            connectedEdge.second
-                        } else {
-                            connectedEdge.first
-                        }
-                        if (!visited[neighbor]) {
-                            visited[neighbor] = true
-                            component.add(neighbor)
-                        }
-                    }
+            fun enqueue(index: Int) {
+                if (!queued[index]) {
+                    queue.addLast(index)
+                    queued[index] = true
                 }
-                if (edgeCount / 2 == vertexCount && vertexCount != points.size) return false
+            }
+
+            initial.forEach(::enqueue)
+
+            while (queue.isNotEmpty()) {
+                val index = queue.removeFirst()
+                queued[index] = false
+                var domain = domains[index]
+                for (direction in Direction.entries) {
+                    val neighbor = neighbors[index][direction.ordinal]
+                    val neighborDomain = if (neighbor < 0) 0 else domains[neighbor]
+                    val oppositeConnections = connecting[direction.opposite.ordinal]
+                    val canConnect = neighborDomain and oppositeConnections != 0
+                    val canDisconnect = neighbor < 0 || neighborDomain and oppositeConnections.inv() != 0
+                    if (!canConnect) domain = domain and connecting[direction.ordinal].inv()
+                    if (!canDisconnect) domain = domain and connecting[direction.ordinal]
+                }
+                if (domain == 0) return false
+                if (domain != domains[index]) {
+                    update(index, domain)
+                    for (neighbor in neighbors[index]) if (neighbor >= 0) enqueue(neighbor)
+                }
             }
             return true
         }
 
         /**
-         * Enforces the degree-two rule at each affected tile. If all remaining edges are needed
-         * to reach degree two, select them; if degree two is already reached, reject them.
+         * Follow connections present in every shape of a tile's domain. A closed path of forced
+         * connections cannot later reach another tile: each tile on it already has two connections.
+         * Reject such a loop when it contains fewer tiles than the entire board.
          */
-        fun propagate(queue: ArrayDeque<Int>): Boolean {
-            while (queue.isNotEmpty()) {
-                val pointIndex = queue.removeFirst()
-                var undecidedCount = 0
-                for (edgeIndex in incidentEdges[pointIndex]) {
-                    when (edgeStates[edgeIndex]) {
-                        1.toByte() -> Unit
-                        0.toByte() -> undecidedCount++
-                    }
+        private fun hasPrematureLoop(): Boolean {
+            val visited = BooleanArray(domains.size)
+            for (start in active) {
+                if (visited[start]) continue
+                var current = start
+                var previous = -1
+                var count = 0
+                while (current >= 0 && !visited[current]) {
+                    visited[current] = true
+                    count++
+                    val domain = domains[current]
+                    val forced =
+                        Direction.entries.filter { direction -> domain and connecting[direction.ordinal].inv() == 0 }
+                    if (forced.size != 2) break
+                    val next = forced.map { neighbors[current][it.ordinal] }.firstOrNull { it != previous } ?: break
+                    previous = current
+                    current = next
                 }
-
-                val selectedCount = selectedDegrees[pointIndex]
-                // The tile is impossible if it already has too many connections or cannot reach two.
-                if (selectedCount > 2 || selectedCount + undecidedCount < 2) return false
-                val mustSelectAllUndecided = selectedCount + undecidedCount == 2
-                val mustRejectAllUndecided = selectedCount == 2
-                if (mustSelectAllUndecided || mustRejectAllUndecided) {
-                    for (edgeIndex in incidentEdges[pointIndex]) {
-                        if (edgeStates[edgeIndex] == 0.toByte() &&
-                            !assign(edgeIndex, mustSelectAllUndecided, queue)
-                        ) {
-                            return false
-                        }
-                    }
-                }
+                if (previous >= 0 && current == start && count < active.size) return true
             }
-            return true
+            return false
         }
 
-        val initialQueue = ArrayDeque<Int>()
-        // Known shapes fix all four edge states; doing this up front lets propagation constrain damaged tiles.
-        for ((pointIndex, point) in points.withIndex()) {
-            val tile = rows[point.y][point.x]
-            if (tile == '.') continue
-            val shape = TraceShape.from(tile)
-            // For each direction, check if the shape connects and assign the edge state accordingly, propagating constraints.
-            for (direction in Direction.entries) {
-                val edgeIndex = edgeByPointAndDirection[pointIndex][direction.ordinal]
-                val connects = shape.connects(direction)
-                if (edgeIndex < 0) {
-                    require(!connects) { "Trace at $point connects outside the mainboard or to an obstruction" }
-                } else if (!assign(edgeIndex, connects, initialQueue)) {
-                    throw IllegalArgumentException("Incompatible fixed traces at $point")
-                }
-            }
-        }
-        for (pointIndex in points.indices) initialQueue.add(pointIndex)
-        require(propagate(initialQueue)) { "The mainboard has no valid closed circuit" }
+        // Search the remaining domains, undoing every failed choice and its propagated changes.
+        fun solve(): Boolean {
+            if (hasPrematureLoop()) return false
+            // Trying the most constrained tile first tends to expose contradictions earlier.
+            val index = active.filter { Integer.bitCount(domains[it]) > 1 }
+                .minByOrNull { Integer.bitCount(domains[it]) }
+                ?: return true
+            val options = domains[index]
+            for (shape in TraceShape.entries) {
+                if (options and shape.bit == 0) continue
+                // The mark separates this branch's changes from the state established by its parent.
+                val mark = trail.size
+                update(index, shape.bit)
 
-        // Backtracking search to find a valid closed circuit through the graph, ensuring each point has exactly two selected edges.
-        fun search(): Boolean {
-            var branchEdge = -1
-            var bestOptions = Int.MAX_VALUE
-            var bestPriority = Int.MIN_VALUE
+                if (propagate(listOf(index) + neighbors[index].filter { it >= 0 }) && solve()) return true
 
-            // Prefer a tile with the fewest possible ways to reach degree two, reducing unnecessary branching.
-            for (pointIndex in points.indices) {
-                val selectedCount = selectedDegrees[pointIndex]
-                var undecidedCount = 0
-                for (edgeIndex in incidentEdges[pointIndex]) {
-                    if (edgeStates[edgeIndex] == 0.toByte()) undecidedCount++
-                }
-                val needed = 2 - selectedCount
-                if (needed <= 0 || undecidedCount == 0) continue
-
-                // Estimate the number of ways to choose the required edges at this tile.
-                val options = when (needed) {
-                    1 -> undecidedCount
-                    undecidedCount -> 1
-                    else -> undecidedCount * (undecidedCount - 1) / 2
-                }
-                val priority = selectedCount * 10 - undecidedCount
-                if (options < bestOptions || options == bestOptions && priority > bestPriority) {
-                    bestOptions = options
-                    bestPriority = priority
-                    branchEdge = incidentEdges[pointIndex].first { edgeStates[it] == 0.toByte() }
-                }
-            }
-
-            if (branchEdge < 0) return true
-
-            // Try both possibilities. Propagation may reject a branch immediately; otherwise recurse.
-            for (selectEdge in listOf(true, false)) {
-                val trailStart = trail.size
-                val queue = ArrayDeque<Int>()
-                if (assign(branchEdge, selectEdge, queue) && propagate(queue) && search()) return true
-
-                // Undo assignments made since this branch began, including their degree counts.
-                while (trail.size > trailStart) {
-                    val edgeIndex = trail.removeAt(trail.lastIndex)
-                    if (edgeStates[edgeIndex] == 1.toByte()) {
-                        val edge = edges[edgeIndex]
-                        selectedDegrees[edge.first]--
-                        selectedDegrees[edge.second]--
-                    }
-                    edgeStates[edgeIndex] = 0
+                // Undo the changes made by this branch.
+                while (trail.size > mark) {
+                    val (changed, oldDomain) = trail.removeAt(trail.lastIndex)
+                    domains[changed] = oldDomain
                 }
             }
             return false
         }
 
-        require(search()) { "The mainboard has no valid closed circuit" }
-
-        var printTime = 0L
-        for ((pointIndex, point) in points.withIndex()) {
-            // A solved tile's two selected incident edges uniquely identify its trace shape.
-            val connections = Direction.entries.filter { direction ->
-                val edgeIndex = edgeByPointAndDirection[pointIndex][direction.ordinal]
-                edgeIndex >= 0 && edgeStates[edgeIndex] == 1.toByte()
-            }.toSet()
-            val shape = TraceShape.entries.single { it.connections == connections }
-            val basePrintTime = when (shape) {
-                TraceShape.VERTICAL -> 2
-                TraceShape.HORIZONTAL -> 3
-                TraceShape.SOUTH_EAST -> 5
-                TraceShape.SOUTH_WEST -> 7
-                TraceShape.NORTH_EAST -> 11
-                TraceShape.NORTH_WEST -> 13
-            }
-            printTime += basePrintTime * (1L + point.y + 1000L * point.x)
-        }
-        return printTime
-    }
-
-    /** Builds the board and initializes the domains for each point in the grid based on the board's characters. */
-    private fun buildBoard(data: String): Pair<SimpleGrid<Char>, SimpleGrid<MutableSet<TraceShape>>> {
-        val boardRows = data.lineSequence()
-            .filter(String::isNotBlank)
-            .map(String::toList)
-            .toList()
-
-        // Create a SimpleGrid from the board rows
-        val board = SimpleGrid(boardRows.map { it.toTypedArray() }.toTypedArray())
-        // Initialize the domains for each point in the grid based on the board's characters (possible trace shapes for each tile)
-        val domains = SimpleGrid(Array(board.height) { row ->
-            Array(board.width) { column ->
-                when (val tile = board[Point(column, row)]) {
-                    '#' -> mutableSetOf()
-                    '.' -> TraceShape.entries.toMutableSet()
-                    else -> mutableSetOf(TraceShape.from(tile))
-                }
-            }
-        })
-
-        return Pair(board, domains)
-    }
-
-    /** Processes the print time based on the resolved trace shapes in the domains. */
-    private fun processPrintTime(domains: SimpleGrid<MutableSet<TraceShape>>): Long {
-        var printTime = 0L
-        for (row in domains.rows) {
-            for (column in domains.columns) {
-                val resolvedShape = domains[Point(column, row)].singleOrNull() ?: continue
-                val basePrintTime = when (resolvedShape) {
-                    TraceShape.VERTICAL -> 2
-                    TraceShape.HORIZONTAL -> 3
-                    TraceShape.SOUTH_EAST -> 5
-                    TraceShape.SOUTH_WEST -> 7
-                    TraceShape.NORTH_EAST -> 11
-                    TraceShape.NORTH_WEST -> 13
-                }
-                val positionFactor = 1L + row + 1000L * column
-                printTime += basePrintTime * positionFactor
+        // Unresolved tiles contribute nothing; the position factor is 1 + row + 1000 * column.
+        fun printTime(): Long = active.sumOf { index ->
+            val shape = TraceShape.entries.singleOrNull { domains[index] == it.bit }
+            if (shape == null) {
+                0L
+            } else {
+                shape.cost * (1L + index / width + 1000L * (index % width))
             }
         }
-
-        return printTime
     }
 }
