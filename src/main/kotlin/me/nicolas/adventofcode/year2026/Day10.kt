@@ -50,8 +50,6 @@ class Day10(year: Int, day: Int, title: String = "Icy Expanse") : AdventOfCodeDa
         val traversable = grid.points.filter { grid[it] != '#' }
         val robots = grid.findAll('@')
         val shelters = grid.findAll('S')
-        require(robots.isNotEmpty()) { "A region must contain at least one robot" }
-        require(robots.size == shelters.size) { "Each robot must have a shelter" }
 
         val cellIndex = traversable.withIndex().associate { (index, point) -> point to index }
         val source = traversable.size * 2
@@ -92,8 +90,6 @@ class Day10(year: Int, day: Int, title: String = "Icy Expanse") : AdventOfCodeDa
         val cellIndex = traversable.withIndex().associate { (index, point) -> point to index }
         val robotPositions = grid.findAll('@').map(cellIndex::getValue).sorted().toIntArray()
         val shelterPositions = grid.findAll('S').map(cellIndex::getValue).toSet()
-        require(robotPositions.isNotEmpty()) { "A region must contain at least one robot" }
-        require(robotPositions.size == shelterPositions.size) { "Each robot must have a shelter" }
 
         // The directions match Point.cardinalNeighbors(): up, left, right, then down.
         val neighbors = Array(traversable.size) { index ->
