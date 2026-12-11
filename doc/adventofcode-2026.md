@@ -12,5 +12,5 @@
 | 08  | Word Pass            | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day08.kt) [\[AoC\]](https://adventofcode.com/2026/day/8)  |
 | 09  | Peaceful Parlor      | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day09.kt) [\[AoC\]](https://adventofcode.com/2026/day/9)  |
 | 10  | Icy Expanse          | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day10.kt) [\[AoC\]](https://adventofcode.com/2026/day/10) |
-| 11  | TBD                  | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day11.kt) [\[AoC\]](https://adventofcode.com/2026/day/11) |
+| 11  | Sprawling Warehouse  | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day11.kt) [\[AoC\]](https://adventofcode.com/2026/day/11) |
 | 12  | TBD                  | [\[Code\]](../src/main/kotlin/me/nicolas/adventofcode/year2026/Day12.kt) [\[AoC\]](https://adventofcode.com/2026/day/12) |
